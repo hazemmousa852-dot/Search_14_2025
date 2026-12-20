@@ -2874,8 +2874,16 @@ var LAW_DATA = {
     }
     // بحث نصي مع ترجيح المطابقة الكاملة للكلمة
     var out = [];
+    var seen = {};
     articles.forEach(function(a){
-      if(termMatches(a.text, term)) out.push(a);
+      if(termMatches(a.text, term)){ out.push(a); seen[a.num] = true; }
+    });
+    // مواد العقوبات بتدخل البحث النصي بنفس منطق المطابقة، وبدون تكرار لنفس رقم المادة
+    penal.forEach(function(p){
+      if(!seen[p.num] && termMatches(p.text, term)){
+        out.push({num:p.num, text:p.text, section:'مادة جزائية', sub:[], penalNums:[], isPenal:true});
+        seen[p.num] = true;
+      }
     });
     return out;
   }
